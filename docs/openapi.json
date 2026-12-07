@@ -1,0 +1,2686 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Raízes do Nordeste",
+    "version": "1.0.0",
+    "description": "API acadêmica de pedidos multicanal com pagamento simulado. Valores em centavos e datas em UTC."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "paths": {
+    "/usuarios": {
+      "post": {
+        "summary": "Cadastrar cliente",
+        "description": "Acesso público.",
+        "tags": [
+          "usuarios"
+        ],
+        "security": [],
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "nome",
+                    "email",
+                    "perfil",
+                    "unidadeId"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "nome": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "perfil": {
+                      "type": "string"
+                    },
+                    "unidadeId": {
+                      "type": "integer",
+                      "nullable": true
+                    }
+                  }
+                },
+                "example": {
+                  "id": 5,
+                  "nome": "Cliente Demo",
+                  "email": "demo@raizes.example",
+                  "perfil": "CLIENTE",
+                  "unidadeId": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "JSON malformado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "JSON_INVALIDO",
+                    "mensagem": "JSON malformado."
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito com uma regra de negócio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "ESTADO_INVALIDO",
+                    "mensagem": "Conflito com uma regra de negócio."
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Corpo acima do limite.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "CORPO_EXCEDIDO",
+                    "mensagem": "Corpo acima do limite."
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Parâmetro ou campo inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "DADOS_INVALIDOS",
+                    "mensagem": "Parâmetro ou campo inválido."
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Banco ocupado. Tente novamente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "BANCO_OCUPADO",
+                    "mensagem": "Banco ocupado. Tente novamente."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "nome",
+                  "email",
+                  "senha"
+                ],
+                "properties": {
+                  "nome": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string"
+                  },
+                  "senha": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "nome": "Cliente Demo",
+                "email": "demo@raizes.example",
+                "senha": "RaizesDemo2026!"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "summary": "Autenticar usuário",
+        "description": "Acesso público.",
+        "tags": [
+          "auth"
+        ],
+        "security": [],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "accessToken",
+                    "tokenType",
+                    "expiresIn",
+                    "usuario"
+                  ],
+                  "properties": {
+                    "accessToken": {
+                      "type": "string"
+                    },
+                    "tokenType": {
+                      "type": "string"
+                    },
+                    "expiresIn": {
+                      "type": "integer"
+                    },
+                    "usuario": {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "nome",
+                        "email",
+                        "perfil",
+                        "unidadeId"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "nome": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        },
+                        "perfil": {
+                          "type": "string"
+                        },
+                        "unidadeId": {
+                          "type": "integer",
+                          "nullable": true
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "accessToken": "<JWT>",
+                  "tokenType": "Bearer",
+                  "expiresIn": 3600,
+                  "usuario": {
+                    "id": 1,
+                    "nome": "CLIENTE",
+                    "email": "cliente@raizes.example",
+                    "perfil": "CLIENTE",
+                    "unidadeId": null
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "JSON malformado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "JSON_INVALIDO",
+                    "mensagem": "JSON malformado."
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "NAO_AUTENTICADO",
+                    "mensagem": "Token ausente, inválido ou expirado."
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Corpo acima do limite.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "CORPO_EXCEDIDO",
+                    "mensagem": "Corpo acima do limite."
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Parâmetro ou campo inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "DADOS_INVALIDOS",
+                    "mensagem": "Parâmetro ou campo inválido."
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Banco ocupado. Tente novamente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "BANCO_OCUPADO",
+                    "mensagem": "Banco ocupado. Tente novamente."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email",
+                  "senha"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  },
+                  "senha": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "email": "cliente@raizes.example",
+                "senha": "RaizesDemo2026!"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/unidades": {
+      "get": {
+        "summary": "Listar unidades",
+        "description": "Acesso público.",
+        "tags": [
+          "unidades"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "dados",
+                    "page",
+                    "limit"
+                  ],
+                  "properties": {
+                    "dados": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "nome"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "nome": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "page": {
+                      "type": "integer"
+                    },
+                    "limit": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "example": {
+                  "dados": [
+                    {
+                      "id": 1,
+                      "nome": "Recife Centro"
+                    }
+                  ],
+                  "page": 1,
+                  "limit": 10
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Parâmetro ou campo inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "DADOS_INVALIDOS",
+                    "mensagem": "Parâmetro ou campo inválido."
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Banco ocupado. Tente novamente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "BANCO_OCUPADO",
+                    "mensagem": "Banco ocupado. Tente novamente."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/unidades/{id}/cardapio": {
+      "get": {
+        "summary": "Consultar cardápio",
+        "description": "Acesso público.",
+        "tags": [
+          "unidades"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "dados",
+                    "page",
+                    "limit"
+                  ],
+                  "properties": {
+                    "dados": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "produtoId",
+                          "nome",
+                          "precoCentavos",
+                          "disponivel"
+                        ],
+                        "properties": {
+                          "produtoId": {
+                            "type": "integer"
+                          },
+                          "nome": {
+                            "type": "string"
+                          },
+                          "precoCentavos": {
+                            "type": "integer"
+                          },
+                          "disponivel": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    },
+                    "page": {
+                      "type": "integer"
+                    },
+                    "limit": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "example": {
+                  "dados": [
+                    {
+                      "produtoId": 1,
+                      "nome": "Tapioca de queijo",
+                      "precoCentavos": 1500,
+                      "disponivel": 1
+                    }
+                  ],
+                  "page": 1,
+                  "limit": 10
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "PEDIDO_INEXISTENTE",
+                    "mensagem": "Recurso inexistente."
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Parâmetro ou campo inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "DADOS_INVALIDOS",
+                    "mensagem": "Parâmetro ou campo inválido."
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Banco ocupado. Tente novamente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "BANCO_OCUPADO",
+                    "mensagem": "Banco ocupado. Tente novamente."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/unidades/{id}/estoque": {
+      "get": {
+        "summary": "Consultar estoque",
+        "description": "GERENTE da unidade",
+        "tags": [
+          "unidades"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "dados",
+                    "page",
+                    "limit"
+                  ],
+                  "properties": {
+                    "dados": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "produtoId",
+                          "saldo",
+                          "precoCentavos"
+                        ],
+                        "properties": {
+                          "produtoId": {
+                            "type": "integer"
+                          },
+                          "saldo": {
+                            "type": "integer"
+                          },
+                          "precoCentavos": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    },
+                    "page": {
+                      "type": "integer"
+                    },
+                    "limit": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "example": {
+                  "dados": [
+                    {
+                      "produtoId": 1,
+                      "saldo": 50,
+                      "precoCentavos": 1500
+                    }
+                  ],
+                  "page": 1,
+                  "limit": 10
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "NAO_AUTENTICADO",
+                    "mensagem": "Token ausente, inválido ou expirado."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "SEM_PERMISSAO",
+                    "mensagem": "Perfil sem permissão."
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Parâmetro ou campo inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "DADOS_INVALIDOS",
+                    "mensagem": "Parâmetro ou campo inválido."
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Banco ocupado. Tente novamente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "BANCO_OCUPADO",
+                    "mensagem": "Banco ocupado. Tente novamente."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/unidades/{id}/estoque/movimentos": {
+      "post": {
+        "summary": "Ajustar saldo",
+        "description": "GERENTE da unidade",
+        "tags": [
+          "unidades"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "unidadeId",
+                    "produtoId",
+                    "quantidade",
+                    "saldo"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "unidadeId": {
+                      "type": "integer"
+                    },
+                    "produtoId": {
+                      "type": "integer"
+                    },
+                    "quantidade": {
+                      "type": "integer"
+                    },
+                    "saldo": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "example": {
+                  "id": 1,
+                  "unidadeId": 1,
+                  "produtoId": 1,
+                  "quantidade": 5,
+                  "saldo": 55
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "JSON malformado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "JSON_INVALIDO",
+                    "mensagem": "JSON malformado."
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "NAO_AUTENTICADO",
+                    "mensagem": "Token ausente, inválido ou expirado."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "SEM_PERMISSAO",
+                    "mensagem": "Perfil sem permissão."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "PEDIDO_INEXISTENTE",
+                    "mensagem": "Recurso inexistente."
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito com uma regra de negócio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "ESTADO_INVALIDO",
+                    "mensagem": "Conflito com uma regra de negócio."
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Corpo acima do limite.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "CORPO_EXCEDIDO",
+                    "mensagem": "Corpo acima do limite."
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Parâmetro ou campo inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "DADOS_INVALIDOS",
+                    "mensagem": "Parâmetro ou campo inválido."
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Banco ocupado. Tente novamente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "BANCO_OCUPADO",
+                    "mensagem": "Banco ocupado. Tente novamente."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "produtoId",
+                  "quantidade"
+                ],
+                "properties": {
+                  "produtoId": {
+                    "type": "integer"
+                  },
+                  "quantidade": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "example": {
+                "produtoId": 1,
+                "quantidade": 5
+              }
+            }
+          }
+        }
+      }
+    },
+    "/unidades/{id}/auditoria": {
+      "get": {
+        "summary": "Consultar auditoria",
+        "description": "GERENTE da unidade",
+        "tags": [
+          "unidades"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "dados",
+                    "page",
+                    "limit"
+                  ],
+                  "properties": {
+                    "dados": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "usuarioId",
+                          "acao",
+                          "recursoId",
+                          "criadoEm"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "usuarioId": {
+                            "type": "integer"
+                          },
+                          "acao": {
+                            "type": "string"
+                          },
+                          "recursoId": {
+                            "type": "integer"
+                          },
+                          "criadoEm": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "page": {
+                      "type": "integer"
+                    },
+                    "limit": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "example": {
+                  "dados": [
+                    {
+                      "id": 1,
+                      "usuarioId": 1,
+                      "acao": "PEDIDO_CRIADO",
+                      "recursoId": 1,
+                      "criadoEm": "2026-12-06 12:00:00"
+                    }
+                  ],
+                  "page": 1,
+                  "limit": 10
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "NAO_AUTENTICADO",
+                    "mensagem": "Token ausente, inválido ou expirado."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "SEM_PERMISSAO",
+                    "mensagem": "Perfil sem permissão."
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Parâmetro ou campo inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "DADOS_INVALIDOS",
+                    "mensagem": "Parâmetro ou campo inválido."
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Banco ocupado. Tente novamente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "BANCO_OCUPADO",
+                    "mensagem": "Banco ocupado. Tente novamente."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pedidos": {
+      "post": {
+        "summary": "Criar pedido",
+        "description": "CLIENTE (própria conta) ou ATENDENTE (sua unidade, com clienteId)",
+        "tags": [
+          "pedidos"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "unidadeId",
+                    "clienteId",
+                    "canalPedido",
+                    "status",
+                    "totalCentavos",
+                    "criadoEm",
+                    "itens"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "unidadeId": {
+                      "type": "integer"
+                    },
+                    "clienteId": {
+                      "type": "integer"
+                    },
+                    "canalPedido": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "totalCentavos": {
+                      "type": "integer"
+                    },
+                    "criadoEm": {
+                      "type": "string"
+                    },
+                    "itens": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "produtoId",
+                          "quantidade",
+                          "precoCentavos"
+                        ],
+                        "properties": {
+                          "produtoId": {
+                            "type": "integer"
+                          },
+                          "quantidade": {
+                            "type": "integer"
+                          },
+                          "precoCentavos": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "id": 1,
+                  "unidadeId": 1,
+                  "clienteId": 1,
+                  "canalPedido": "TOTEM",
+                  "status": "AGUARDANDO_PAGAMENTO",
+                  "totalCentavos": 3000,
+                  "criadoEm": "2026-12-06 12:00:00",
+                  "itens": [
+                    {
+                      "produtoId": 1,
+                      "quantidade": 2,
+                      "precoCentavos": 1500
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "JSON malformado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "JSON_INVALIDO",
+                    "mensagem": "JSON malformado."
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "NAO_AUTENTICADO",
+                    "mensagem": "Token ausente, inválido ou expirado."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "SEM_PERMISSAO",
+                    "mensagem": "Perfil sem permissão."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "PEDIDO_INEXISTENTE",
+                    "mensagem": "Recurso inexistente."
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito com uma regra de negócio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "ESTADO_INVALIDO",
+                    "mensagem": "Conflito com uma regra de negócio."
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Corpo acima do limite.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "CORPO_EXCEDIDO",
+                    "mensagem": "Corpo acima do limite."
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Parâmetro ou campo inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "DADOS_INVALIDOS",
+                    "mensagem": "Parâmetro ou campo inválido."
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Banco ocupado. Tente novamente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "BANCO_OCUPADO",
+                    "mensagem": "Banco ocupado. Tente novamente."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "unidadeId",
+                  "canalPedido",
+                  "itens"
+                ],
+                "properties": {
+                  "unidadeId": {
+                    "type": "integer"
+                  },
+                  "canalPedido": {
+                    "type": "string",
+                    "enum": [
+                      "APP",
+                      "TOTEM",
+                      "BALCAO",
+                      "PICKUP",
+                      "WEB"
+                    ]
+                  },
+                  "itens": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "produtoId",
+                        "quantidade"
+                      ],
+                      "properties": {
+                        "produtoId": {
+                          "type": "integer"
+                        },
+                        "quantidade": {
+                          "type": "integer"
+                        }
+                      }
+                    },
+                    "minItems": 1,
+                    "maxItems": 50
+                  },
+                  "clienteId": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Obrigatório para ATENDENTE. O cliente é obtido do token quando o perfil é CLIENTE."
+                  }
+                }
+              },
+              "example": {
+                "unidadeId": 1,
+                "canalPedido": "TOTEM",
+                "itens": [
+                  {
+                    "produtoId": 1,
+                    "quantidade": 2
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Listar pedidos",
+        "description": "Todos os perfis, dentro do próprio escopo",
+        "tags": [
+          "pedidos"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            }
+          },
+          {
+            "name": "canalPedido",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "APP",
+                "TOTEM",
+                "BALCAO",
+                "PICKUP",
+                "WEB"
+              ]
+            },
+            "example": "TOTEM"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "AGUARDANDO_PAGAMENTO",
+                "PAGO",
+                "EM_PREPARO",
+                "PRONTO",
+                "ENTREGUE",
+                "CANCELADO"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "dados",
+                    "page",
+                    "limit"
+                  ],
+                  "properties": {
+                    "dados": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "unidadeId",
+                          "clienteId",
+                          "canalPedido",
+                          "status",
+                          "totalCentavos"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "unidadeId": {
+                            "type": "integer"
+                          },
+                          "clienteId": {
+                            "type": "integer"
+                          },
+                          "canalPedido": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "totalCentavos": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    },
+                    "page": {
+                      "type": "integer"
+                    },
+                    "limit": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "example": {
+                  "dados": [
+                    {
+                      "id": 1,
+                      "unidadeId": 1,
+                      "clienteId": 1,
+                      "canalPedido": "TOTEM",
+                      "status": "AGUARDANDO_PAGAMENTO",
+                      "totalCentavos": 3000
+                    }
+                  ],
+                  "page": 1,
+                  "limit": 10
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "NAO_AUTENTICADO",
+                    "mensagem": "Token ausente, inválido ou expirado."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "SEM_PERMISSAO",
+                    "mensagem": "Perfil sem permissão."
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Parâmetro ou campo inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "DADOS_INVALIDOS",
+                    "mensagem": "Parâmetro ou campo inválido."
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Banco ocupado. Tente novamente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "BANCO_OCUPADO",
+                    "mensagem": "Banco ocupado. Tente novamente."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pedidos/{id}": {
+      "get": {
+        "summary": "Consultar pedido",
+        "description": "Todos os perfis, dentro do próprio escopo",
+        "tags": [
+          "pedidos"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "unidadeId",
+                    "clienteId",
+                    "canalPedido",
+                    "status",
+                    "totalCentavos",
+                    "criadoEm",
+                    "itens"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "unidadeId": {
+                      "type": "integer"
+                    },
+                    "clienteId": {
+                      "type": "integer"
+                    },
+                    "canalPedido": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "totalCentavos": {
+                      "type": "integer"
+                    },
+                    "criadoEm": {
+                      "type": "string"
+                    },
+                    "itens": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "produtoId",
+                          "quantidade",
+                          "precoCentavos"
+                        ],
+                        "properties": {
+                          "produtoId": {
+                            "type": "integer"
+                          },
+                          "quantidade": {
+                            "type": "integer"
+                          },
+                          "precoCentavos": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "id": 1,
+                  "unidadeId": 1,
+                  "clienteId": 1,
+                  "canalPedido": "TOTEM",
+                  "status": "AGUARDANDO_PAGAMENTO",
+                  "totalCentavos": 3000,
+                  "criadoEm": "2026-12-06 12:00:00",
+                  "itens": [
+                    {
+                      "produtoId": 1,
+                      "quantidade": 2,
+                      "precoCentavos": 1500
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "NAO_AUTENTICADO",
+                    "mensagem": "Token ausente, inválido ou expirado."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "SEM_PERMISSAO",
+                    "mensagem": "Perfil sem permissão."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "PEDIDO_INEXISTENTE",
+                    "mensagem": "Recurso inexistente."
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Parâmetro ou campo inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "DADOS_INVALIDOS",
+                    "mensagem": "Parâmetro ou campo inválido."
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Banco ocupado. Tente novamente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "BANCO_OCUPADO",
+                    "mensagem": "Banco ocupado. Tente novamente."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pedidos/{id}/pagamentos": {
+      "post": {
+        "summary": "Registrar tentativa de pagamento mock",
+        "description": "CLIENTE dono ou ATENDENTE da unidade",
+        "tags": [
+          "pedidos"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.-]{1,100}$"
+            },
+            "example": "tentativa-01"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Repetição da mesma tentativa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "pedidoId",
+                    "resultado",
+                    "valorCentavos",
+                    "statusPedidoAposTentativa",
+                    "mensagem"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "pedidoId": {
+                      "type": "integer"
+                    },
+                    "resultado": {
+                      "type": "string"
+                    },
+                    "valorCentavos": {
+                      "type": "integer"
+                    },
+                    "statusPedidoAposTentativa": {
+                      "type": "string"
+                    },
+                    "mensagem": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "id": 1,
+                  "pedidoId": 1,
+                  "resultado": "APROVADO",
+                  "valorCentavos": 3000,
+                  "statusPedidoAposTentativa": "PAGO",
+                  "mensagem": "Pagamento simulado aprovado."
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "pedidoId",
+                    "resultado",
+                    "valorCentavos",
+                    "statusPedidoAposTentativa",
+                    "mensagem"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "pedidoId": {
+                      "type": "integer"
+                    },
+                    "resultado": {
+                      "type": "string"
+                    },
+                    "valorCentavos": {
+                      "type": "integer"
+                    },
+                    "statusPedidoAposTentativa": {
+                      "type": "string"
+                    },
+                    "mensagem": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "examples": {
+                  "aprovado": {
+                    "value": {
+                      "id": 1,
+                      "pedidoId": 1,
+                      "resultado": "APROVADO",
+                      "valorCentavos": 3000,
+                      "statusPedidoAposTentativa": "PAGO",
+                      "mensagem": "Pagamento simulado aprovado."
+                    }
+                  },
+                  "recusado": {
+                    "value": {
+                      "id": 1,
+                      "pedidoId": 1,
+                      "resultado": "RECUSADO",
+                      "valorCentavos": 3000,
+                      "statusPedidoAposTentativa": "AGUARDANDO_PAGAMENTO",
+                      "mensagem": "Pagamento simulado recusado."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "JSON malformado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "JSON_INVALIDO",
+                    "mensagem": "JSON malformado."
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "NAO_AUTENTICADO",
+                    "mensagem": "Token ausente, inválido ou expirado."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "SEM_PERMISSAO",
+                    "mensagem": "Perfil sem permissão."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "PEDIDO_INEXISTENTE",
+                    "mensagem": "Recurso inexistente."
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito com uma regra de negócio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "ESTADO_INVALIDO",
+                    "mensagem": "Conflito com uma regra de negócio."
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Corpo acima do limite.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "CORPO_EXCEDIDO",
+                    "mensagem": "Corpo acima do limite."
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Parâmetro ou campo inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "DADOS_INVALIDOS",
+                    "mensagem": "Parâmetro ou campo inválido."
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Banco ocupado. Tente novamente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "BANCO_OCUPADO",
+                    "mensagem": "Banco ocupado. Tente novamente."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "resultado"
+                ],
+                "properties": {
+                  "resultado": {
+                    "type": "string",
+                    "enum": [
+                      "APROVADO",
+                      "RECUSADO"
+                    ]
+                  }
+                }
+              },
+              "example": {
+                "resultado": "APROVADO"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pedidos/{id}/status": {
+      "patch": {
+        "summary": "Avançar status",
+        "description": "COZINHA para EM_PREPARO e PRONTO, ATENDENTE para ENTREGUE. Ambos na própria unidade",
+        "tags": [
+          "pedidos"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "unidadeId",
+                    "clienteId",
+                    "canalPedido",
+                    "status",
+                    "totalCentavos",
+                    "criadoEm",
+                    "itens"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "unidadeId": {
+                      "type": "integer"
+                    },
+                    "clienteId": {
+                      "type": "integer"
+                    },
+                    "canalPedido": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "totalCentavos": {
+                      "type": "integer"
+                    },
+                    "criadoEm": {
+                      "type": "string"
+                    },
+                    "itens": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "produtoId",
+                          "quantidade",
+                          "precoCentavos"
+                        ],
+                        "properties": {
+                          "produtoId": {
+                            "type": "integer"
+                          },
+                          "quantidade": {
+                            "type": "integer"
+                          },
+                          "precoCentavos": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "id": 1,
+                  "unidadeId": 1,
+                  "clienteId": 1,
+                  "canalPedido": "TOTEM",
+                  "status": "EM_PREPARO",
+                  "totalCentavos": 3000,
+                  "criadoEm": "2026-12-06 12:00:00",
+                  "itens": [
+                    {
+                      "produtoId": 1,
+                      "quantidade": 2,
+                      "precoCentavos": 1500
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "JSON malformado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "JSON_INVALIDO",
+                    "mensagem": "JSON malformado."
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "NAO_AUTENTICADO",
+                    "mensagem": "Token ausente, inválido ou expirado."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "SEM_PERMISSAO",
+                    "mensagem": "Perfil sem permissão."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "PEDIDO_INEXISTENTE",
+                    "mensagem": "Recurso inexistente."
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito com uma regra de negócio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "ESTADO_INVALIDO",
+                    "mensagem": "Conflito com uma regra de negócio."
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Corpo acima do limite.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "CORPO_EXCEDIDO",
+                    "mensagem": "Corpo acima do limite."
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Parâmetro ou campo inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "DADOS_INVALIDOS",
+                    "mensagem": "Parâmetro ou campo inválido."
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Banco ocupado. Tente novamente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "BANCO_OCUPADO",
+                    "mensagem": "Banco ocupado. Tente novamente."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "EM_PREPARO",
+                      "PRONTO",
+                      "ENTREGUE"
+                    ]
+                  }
+                }
+              },
+              "example": {
+                "status": "EM_PREPARO"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pedidos/{id}/cancelamento": {
+      "post": {
+        "summary": "Cancelar pedido não pago",
+        "description": "CLIENTE dono ou ATENDENTE da unidade",
+        "tags": [
+          "pedidos"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "unidadeId",
+                    "clienteId",
+                    "canalPedido",
+                    "status",
+                    "totalCentavos",
+                    "criadoEm",
+                    "itens"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "unidadeId": {
+                      "type": "integer"
+                    },
+                    "clienteId": {
+                      "type": "integer"
+                    },
+                    "canalPedido": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "totalCentavos": {
+                      "type": "integer"
+                    },
+                    "criadoEm": {
+                      "type": "string"
+                    },
+                    "itens": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "produtoId",
+                          "quantidade",
+                          "precoCentavos"
+                        ],
+                        "properties": {
+                          "produtoId": {
+                            "type": "integer"
+                          },
+                          "quantidade": {
+                            "type": "integer"
+                          },
+                          "precoCentavos": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "id": 1,
+                  "unidadeId": 1,
+                  "clienteId": 1,
+                  "canalPedido": "TOTEM",
+                  "status": "CANCELADO",
+                  "totalCentavos": 3000,
+                  "criadoEm": "2026-12-06 12:00:00",
+                  "itens": [
+                    {
+                      "produtoId": 1,
+                      "quantidade": 2,
+                      "precoCentavos": 1500
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "NAO_AUTENTICADO",
+                    "mensagem": "Token ausente, inválido ou expirado."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "SEM_PERMISSAO",
+                    "mensagem": "Perfil sem permissão."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "PEDIDO_INEXISTENTE",
+                    "mensagem": "Recurso inexistente."
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflito com uma regra de negócio.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "ESTADO_INVALIDO",
+                    "mensagem": "Conflito com uma regra de negócio."
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Parâmetro ou campo inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "DADOS_INVALIDOS",
+                    "mensagem": "Parâmetro ou campo inválido."
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Banco ocupado. Tente novamente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "BANCO_OCUPADO",
+                    "mensagem": "Banco ocupado. Tente novamente."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "Erro": {
+        "type": "object",
+        "required": [
+          "erro"
+        ],
+        "properties": {
+          "erro": {
+            "type": "object",
+            "required": [
+              "codigo",
+              "mensagem"
+            ],
+            "properties": {
+              "codigo": {
+                "type": "string"
+              },
+              "mensagem": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

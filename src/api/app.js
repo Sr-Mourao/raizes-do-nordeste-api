@@ -103,8 +103,8 @@ export function criarApp(db, segredo) {
     res.json(servico.cancelar(req.usuario, idDaRota(req))))
 
   app.use((_, __, next) => next(new Falha(404, 'ROTA_INEXISTENTE', 'Rota inexistente.')))
-  app.use((erro, _, res, __) => {
-    if (res.headersSent) return __ (erro)
+  app.use((erro, _, res, next) => {
+    if (res.headersSent) return next(erro)
     if (erro.status === 401) res.set('WWW-Authenticate', 'Bearer')
     if (erro instanceof Falha) return enviarErro(res, erro.status, erro.codigo, erro.message)
     if (erro.type === 'entity.parse.failed') return enviarErro(res, 400, 'JSON_INVALIDO', 'JSON malformado.')
