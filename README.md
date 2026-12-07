@@ -20,7 +20,7 @@ O último valor de `JWT_SECRET` no arquivo é o utilizado pelo Node. O seed pres
 - Swagger local: [http://127.0.0.1:3000/docs/](http://127.0.0.1:3000/docs/)
 - Contrato: [OpenAPI versionado](docs/openapi.json) e [JSON servido pela API](http://127.0.0.1:3000/openapi.json).
 - Coleção: [raizes.postman_collection.json](postman/raizes.postman_collection.json).
-- Modelagem: [diagramas e decisões](docs/modelagem.md).
+- Modelagem: [DER em PDF](docs/der.pdf) e [diagramas e decisões](docs/modelagem.md).
 
 ## Demonstração
 
