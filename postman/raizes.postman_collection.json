@@ -1,0 +1,884 @@
+{
+  "info": {
+    "name": "Raízes do Nordeste — Fluxo A",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Execute na ordem, com seed local. Contas são fictícias."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:3000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Autenticação",
+      "item": [
+        {
+          "name": "T01 Cadastrar cliente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/usuarios",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Cliente de teste\",\n  \"email\": \"cliente-{{$guid}}@raizes.example\",\n  \"senha\": \"RaizesDemo2026!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T01 Cadastrar cliente → 201\", function () { pm.response.to.have.status(201); const json = pm.response.json(); pm.expect(json.perfil).to.eql('CLIENTE'); pm.expect(json).not.to.have.property('senha_hash'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T02 Login cliente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"cliente@raizes.example\",\n  \"senha\": \"RaizesDemo2026!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T02 Login cliente → 200\", function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json.accessToken).to.be.a('string'); pm.collectionVariables.set('clienteToken',json.accessToken); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T03 Login cozinha",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"cozinha@raizes.example\",\n  \"senha\": \"RaizesDemo2026!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T03 Login cozinha → 200\", function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json.accessToken).to.be.a('string'); pm.collectionVariables.set('cozinhaToken',json.accessToken); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T04 Login atendente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"atendente@raizes.example\",\n  \"senha\": \"RaizesDemo2026!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T04 Login atendente → 200\", function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json.accessToken).to.be.a('string'); pm.collectionVariables.set('atendenteToken',json.accessToken); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T05 Login gerente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"gerente@raizes.example\",\n  \"senha\": \"RaizesDemo2026!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T05 Login gerente → 200\", function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json.accessToken).to.be.a('string'); pm.collectionVariables.set('gerenteToken',json.accessToken); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Catálogo",
+      "item": [
+        {
+          "name": "T06 Listar unidades",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/unidades?page=1&limit=1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T06 Listar unidades → 200\", function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json.dados).to.have.lengthOf(1); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T07 Consultar cardápio",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/unidades/1/cardapio"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T07 Consultar cardápio → 200\", function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json.dados[0].nome).to.eql('Tapioca de queijo'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pedidos",
+      "item": [
+        {
+          "name": "T08 Criar pedido TOTEM",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clienteToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/pedidos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"unidadeId\": 1,\n  \"canalPedido\": \"TOTEM\",\n  \"itens\": [\n    {\n      \"produtoId\": 1,\n      \"quantidade\": 2\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T08 Criar pedido TOTEM → 201\", function () { pm.response.to.have.status(201); const json = pm.response.json(); pm.expect(json.totalCentavos).to.eql(3000); pm.expect(json.status).to.eql('AGUARDANDO_PAGAMENTO'); pm.collectionVariables.set('pedido',json.id); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T09 Filtrar pedidos por canal e status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clienteToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/pedidos?canalPedido=TOTEM&status=AGUARDANDO_PAGAMENTO"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T09 Filtrar pedidos por canal e status → 200\", function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json.dados.some(x => x.id === Number(pm.collectionVariables.get('pedido')))).to.eql(true); pm.expect(json.dados.every(x => x.canalPedido === 'TOTEM' && x.status === 'AGUARDANDO_PAGAMENTO')).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T10 Consultar pedido",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clienteToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/pedidos/{{pedido}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T10 Consultar pedido → 200\", function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json.itens[0].quantidade).to.eql(2); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pagamento e entrega",
+      "item": [
+        {
+          "name": "T11 Recusar pagamento",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clienteToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "recusa"
+              }
+            ],
+            "url": "{{baseUrl}}/pedidos/{{pedido}}/pagamentos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resultado\": \"RECUSADO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T11 Recusar pagamento → 201\", function () { pm.response.to.have.status(201); const json = pm.response.json(); pm.expect(json.statusPedidoAposTentativa).to.eql('AGUARDANDO_PAGAMENTO');  });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T12 Aprovar pagamento",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clienteToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "aprovacao"
+              }
+            ],
+            "url": "{{baseUrl}}/pedidos/{{pedido}}/pagamentos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resultado\": \"APROVADO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T12 Aprovar pagamento → 201\", function () { pm.response.to.have.status(201); const json = pm.response.json(); pm.expect(json.statusPedidoAposTentativa).to.eql('PAGO'); pm.collectionVariables.set('pagamento',json.id); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T13 Repetir aprovação",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clienteToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "aprovacao"
+              }
+            ],
+            "url": "{{baseUrl}}/pedidos/{{pedido}}/pagamentos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resultado\": \"APROVADO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T13 Repetir aprovação → 200\", function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json.statusPedidoAposTentativa).to.eql('PAGO'); pm.expect(json.id).to.eql(pm.collectionVariables.get('pagamento')); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T14 EM_PREPARO",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cozinhaToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/pedidos/{{pedido}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"EM_PREPARO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T14 EM_PREPARO → 200\", function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json.status).to.eql('EM_PREPARO'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T15 PRONTO",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cozinhaToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/pedidos/{{pedido}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"PRONTO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T15 PRONTO → 200\", function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json.status).to.eql('PRONTO'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T16 ENTREGUE",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{atendenteToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/pedidos/{{pedido}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ENTREGUE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T16 ENTREGUE → 200\", function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json.status).to.eql('ENTREGUE'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Estoque e auditoria",
+      "item": [
+        {
+          "name": "T17 Auditar entrega",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{gerenteToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/unidades/1/auditoria"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T17 Auditar entrega → 200\", function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json.dados.some(x => x.acao === 'PEDIDO_ENTREGUE' && x.recursoId === Number(pm.collectionVariables.get('pedido')))).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T18 Consultar saldo",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{gerenteToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/unidades/1/estoque"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T18 Consultar saldo → 200\", function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json.dados[0].saldo).to.be.at.least(0); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T19 Registrar entrada",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{gerenteToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/unidades/1/estoque/movimentos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"produtoId\": 1,\n  \"quantidade\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T19 Registrar entrada → 201\", function () { pm.response.to.have.status(201); const json = pm.response.json(); pm.expect(json.quantidade).to.eql(2); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Erros",
+      "item": [
+        {
+          "name": "T20 Sem token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/pedidos"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T20 Sem token → 401\", function () { pm.response.to.have.status(401); const json = pm.response.json(); pm.expect(json.erro.codigo).to.eql(\"NAO_AUTENTICADO\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T21 Cliente sem permissão no estoque",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clienteToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/unidades/1/estoque"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T21 Cliente sem permissão no estoque → 403\", function () { pm.response.to.have.status(403); const json = pm.response.json(); pm.expect(json.erro.codigo).to.eql(\"SEM_PERMISSAO\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T22 Canal ausente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clienteToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/pedidos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"unidadeId\": 1,\n  \"itens\": [\n    {\n      \"produtoId\": 1,\n      \"quantidade\": 2\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T22 Canal ausente → 422\", function () { pm.response.to.have.status(422); const json = pm.response.json(); pm.expect(json.erro.codigo).to.eql(\"DADOS_INVALIDOS\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T23 Quantidade negativa",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clienteToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/pedidos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"unidadeId\": 1,\n  \"canalPedido\": \"TOTEM\",\n  \"itens\": [\n    {\n      \"produtoId\": 1,\n      \"quantidade\": -1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T23 Quantidade negativa → 422\", function () { pm.response.to.have.status(422); const json = pm.response.json(); pm.expect(json.erro.codigo).to.eql(\"DADOS_INVALIDOS\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T24 Unidade inexistente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clienteToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/pedidos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"unidadeId\": 999999,\n  \"canalPedido\": \"TOTEM\",\n  \"itens\": [\n    {\n      \"produtoId\": 1,\n      \"quantidade\": 2\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T24 Unidade inexistente → 404\", function () { pm.response.to.have.status(404); const json = pm.response.json(); pm.expect(json.erro.codigo).to.eql(\"UNIDADE_INEXISTENTE\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T25 Estoque insuficiente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clienteToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/pedidos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"unidadeId\": 1,\n  \"canalPedido\": \"TOTEM\",\n  \"itens\": [\n    {\n      \"produtoId\": 1,\n      \"quantidade\": 1\n    },\n    {\n      \"produtoId\": 3,\n      \"quantidade\": 2\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T25 Estoque insuficiente → 409\", function () { pm.response.to.have.status(409); const json = pm.response.json(); pm.expect(json.erro.codigo).to.eql(\"ESTOQUE_INSUFICIENTE\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T26 Chave de pagamento com outro resultado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clienteToken}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "aprovacao"
+              }
+            ],
+            "url": "{{baseUrl}}/pedidos/{{pedido}}/pagamentos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resultado\": \"RECUSADO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T26 Chave de pagamento com outro resultado → 409\", function () { pm.response.to.have.status(409); const json = pm.response.json(); pm.expect(json.erro.codigo).to.eql(\"CHAVE_REUTILIZADA\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
