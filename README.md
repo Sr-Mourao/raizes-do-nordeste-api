@@ -17,6 +17,7 @@ npm start
 
 O último valor de `JWT_SECRET` no arquivo é o utilizado pelo Node. O seed preserva registros já existentes. Para começar com dados limpos, aponte `DB_PATH` para um novo arquivo antes de rodar migrations e seed. A API escuta por padrão em `127.0.0.1:3000`.
 
+- Repositório público: [Sr-Mourao/raizes-do-nordeste-api](https://github.com/Sr-Mourao/raizes-do-nordeste-api).
 - Swagger local: [http://127.0.0.1:3000/docs/](http://127.0.0.1:3000/docs/)
 - Contrato: [OpenAPI versionado](docs/openapi.json) e [JSON servido pela API](http://127.0.0.1:3000/openapi.json).
 - Coleção: [raizes.postman_collection.json](postman/raizes.postman_collection.json).
