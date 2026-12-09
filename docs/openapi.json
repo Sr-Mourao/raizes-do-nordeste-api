@@ -631,6 +631,222 @@
             }
           }
         }
+      },
+      "post": {
+        "summary": "Vincular produto ao cardápio da unidade",
+        "description": "GERENTE da unidade",
+        "tags": [
+          "unidades"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Registro criado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "unidadeId",
+                    "produtoId",
+                    "saldo",
+                    "precoCentavos"
+                  ],
+                  "properties": {
+                    "unidadeId": {
+                      "type": "integer"
+                    },
+                    "produtoId": {
+                      "type": "integer"
+                    },
+                    "saldo": {
+                      "type": "integer"
+                    },
+                    "precoCentavos": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "example": {
+                  "unidadeId": 1,
+                  "produtoId": 4,
+                  "saldo": 0,
+                  "precoCentavos": 900
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "JSON malformado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "JSON_INVALIDO",
+                    "mensagem": "JSON malformado."
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "NAO_AUTENTICADO",
+                    "mensagem": "Token ausente, inválido ou expirado."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "SEM_PERMISSAO",
+                    "mensagem": "Perfil sem permissão."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Produto inexistente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "PRODUTO_INEXISTENTE",
+                    "mensagem": "Produto inexistente."
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Produto já vinculado ao cardápio da unidade.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "PRODUTO_JA_VINCULADO",
+                    "mensagem": "Produto já vinculado ao cardápio da unidade."
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Corpo acima do limite.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "CORPO_EXCEDIDO",
+                    "mensagem": "Corpo acima do limite."
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Parâmetro ou campo inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "DADOS_INVALIDOS",
+                    "mensagem": "Parâmetro ou campo inválido."
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Banco ocupado. Tente novamente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "BANCO_OCUPADO",
+                    "mensagem": "Banco ocupado. Tente novamente."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "produtoId",
+                  "precoCentavos"
+                ],
+                "properties": {
+                  "produtoId": {
+                    "type": "integer"
+                  },
+                  "precoCentavos": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "example": {
+                "produtoId": 4,
+                "precoCentavos": 900
+              }
+            }
+          }
+        }
       }
     },
     "/unidades/{id}/estoque": {
@@ -1022,6 +1238,193 @@
             }
           }
         }
+      },
+      "get": {
+        "summary": "Consultar histórico de movimentos da unidade",
+        "description": "GERENTE da unidade",
+        "tags": [
+          "unidades"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "dados",
+                    "page",
+                    "limit"
+                  ],
+                  "properties": {
+                    "dados": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "produtoId",
+                          "quantidade",
+                          "motivo",
+                          "pedidoId",
+                          "usuarioId",
+                          "criadoEm"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "produtoId": {
+                            "type": "integer"
+                          },
+                          "quantidade": {
+                            "type": "integer"
+                          },
+                          "motivo": {
+                            "type": "string"
+                          },
+                          "pedidoId": {
+                            "type": "integer",
+                            "nullable": true
+                          },
+                          "usuarioId": {
+                            "type": "integer"
+                          },
+                          "criadoEm": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "page": {
+                      "type": "integer"
+                    },
+                    "limit": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "example": {
+                  "dados": [
+                    {
+                      "id": 1,
+                      "produtoId": 4,
+                      "quantidade": 5,
+                      "motivo": "AJUSTE",
+                      "pedidoId": null,
+                      "usuarioId": 4,
+                      "criadoEm": "2026-12-09 12:00:00"
+                    }
+                  ],
+                  "page": 1,
+                  "limit": 10
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "NAO_AUTENTICADO",
+                    "mensagem": "Token ausente, inválido ou expirado."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "SEM_PERMISSAO",
+                    "mensagem": "Perfil sem permissão."
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Parâmetro ou campo inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "DADOS_INVALIDOS",
+                    "mensagem": "Parâmetro ou campo inválido."
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Banco ocupado. Tente novamente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "BANCO_OCUPADO",
+                    "mensagem": "Banco ocupado. Tente novamente."
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/unidades/{id}/auditoria": {
@@ -1230,7 +1633,8 @@
                     "status",
                     "totalCentavos",
                     "criadoEm",
-                    "itens"
+                    "itens",
+                    "descontoFidelidadeCentavos"
                   ],
                   "properties": {
                     "id": {
@@ -1275,6 +1679,10 @@
                           }
                         }
                       }
+                    },
+                    "descontoFidelidadeCentavos": {
+                      "type": "integer",
+                      "minimum": 0
                     }
                   }
                 },
@@ -1292,7 +1700,8 @@
                       "quantidade": 2,
                       "precoCentavos": 1500
                     }
-                  ]
+                  ],
+                  "descontoFidelidadeCentavos": 0
                 }
               }
             }
@@ -1368,10 +1777,38 @@
                 "schema": {
                   "$ref": "#/components/schemas/Erro"
                 },
-                "example": {
-                  "erro": {
-                    "codigo": "ESTADO_INVALIDO",
-                    "mensagem": "Conflito com uma regra de negócio."
+                "examples": {
+                  "ESTOQUE_INSUFICIENTE": {
+                    "value": {
+                      "erro": {
+                        "codigo": "ESTOQUE_INSUFICIENTE",
+                        "mensagem": "Saldo insuficiente na unidade."
+                      }
+                    }
+                  },
+                  "PONTOS_INSUFICIENTES": {
+                    "value": {
+                      "erro": {
+                        "codigo": "PONTOS_INSUFICIENTES",
+                        "mensagem": "Saldo de pontos insuficiente."
+                      }
+                    }
+                  },
+                  "FIDELIDADE_INATIVA": {
+                    "value": {
+                      "erro": {
+                        "codigo": "FIDELIDADE_INATIVA",
+                        "mensagem": "É necessário aderir ao programa de fidelidade."
+                      }
+                    }
+                  },
+                  "PEDIDO_ABAIXO_DO_MINIMO": {
+                    "value": {
+                      "erro": {
+                        "codigo": "PEDIDO_ABAIXO_DO_MINIMO",
+                        "mensagem": "O subtotal deve ser maior que o desconto."
+                      }
+                    }
                   }
                 }
               }
@@ -1475,6 +1912,11 @@
                     "type": "integer",
                     "minimum": 1,
                     "description": "Obrigatório para ATENDENTE. O cliente é obtido do token quando o perfil é CLIENTE."
+                  },
+                  "resgatarFidelidade": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Somente o cliente pode usar 10 pontos para abater R$ 5,00 no próprio pedido."
                   }
                 }
               },
@@ -1578,7 +2020,8 @@
                           "clienteId",
                           "canalPedido",
                           "status",
-                          "totalCentavos"
+                          "totalCentavos",
+                          "descontoFidelidadeCentavos"
                         ],
                         "properties": {
                           "id": {
@@ -1598,6 +2041,10 @@
                           },
                           "totalCentavos": {
                             "type": "integer"
+                          },
+                          "descontoFidelidadeCentavos": {
+                            "type": "integer",
+                            "minimum": 0
                           }
                         }
                       }
@@ -1618,7 +2065,8 @@
                       "clienteId": 1,
                       "canalPedido": "TOTEM",
                       "status": "AGUARDANDO_PAGAMENTO",
-                      "totalCentavos": 3000
+                      "totalCentavos": 3000,
+                      "descontoFidelidadeCentavos": 0
                     }
                   ],
                   "page": 1,
@@ -1733,7 +2181,8 @@
                     "status",
                     "totalCentavos",
                     "criadoEm",
-                    "itens"
+                    "itens",
+                    "descontoFidelidadeCentavos"
                   ],
                   "properties": {
                     "id": {
@@ -1778,6 +2227,10 @@
                           }
                         }
                       }
+                    },
+                    "descontoFidelidadeCentavos": {
+                      "type": "integer",
+                      "minimum": 0
                     }
                   }
                 },
@@ -1795,7 +2248,8 @@
                       "quantidade": 2,
                       "precoCentavos": 1500
                     }
-                  ]
+                  ],
+                  "descontoFidelidadeCentavos": 0
                 }
               }
             }
@@ -1886,7 +2340,7 @@
     "/pedidos/{id}/pagamentos": {
       "post": {
         "summary": "Registrar tentativa de pagamento mock",
-        "description": "CLIENTE dono ou ATENDENTE da unidade",
+        "description": "CLIENTE dono ou ATENDENTE da unidade O servidor envia ID, valor em centavos e cenário ao adaptador local de pagamento e persiste o retorno. Nenhum valor é cobrado.",
         "tags": [
           "pedidos"
         ],
@@ -2219,7 +2673,8 @@
                     "status",
                     "totalCentavos",
                     "criadoEm",
-                    "itens"
+                    "itens",
+                    "descontoFidelidadeCentavos"
                   ],
                   "properties": {
                     "id": {
@@ -2264,6 +2719,10 @@
                           }
                         }
                       }
+                    },
+                    "descontoFidelidadeCentavos": {
+                      "type": "integer",
+                      "minimum": 0
                     }
                   }
                 },
@@ -2281,7 +2740,8 @@
                       "quantidade": 2,
                       "precoCentavos": 1500
                     }
-                  ]
+                  ],
+                  "descontoFidelidadeCentavos": 0
                 }
               }
             }
@@ -2482,7 +2942,8 @@
                     "status",
                     "totalCentavos",
                     "criadoEm",
-                    "itens"
+                    "itens",
+                    "descontoFidelidadeCentavos"
                   ],
                   "properties": {
                     "id": {
@@ -2527,6 +2988,10 @@
                           }
                         }
                       }
+                    },
+                    "descontoFidelidadeCentavos": {
+                      "type": "integer",
+                      "minimum": 0
                     }
                   }
                 },
@@ -2544,7 +3009,8 @@
                       "quantidade": 2,
                       "precoCentavos": 1500
                     }
-                  ]
+                  ],
+                  "descontoFidelidadeCentavos": 0
                 }
               }
             }
@@ -2608,6 +3074,955 @@
                   "erro": {
                     "codigo": "ESTADO_INVALIDO",
                     "mensagem": "Conflito com uma regra de negócio."
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Parâmetro ou campo inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "DADOS_INVALIDOS",
+                    "mensagem": "Parâmetro ou campo inválido."
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Banco ocupado. Tente novamente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "BANCO_OCUPADO",
+                    "mensagem": "Banco ocupado. Tente novamente."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/produtos": {
+      "get": {
+        "summary": "Listar produtos",
+        "description": "Acesso público.",
+        "tags": [
+          "produtos"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "dados",
+                    "page",
+                    "limit"
+                  ],
+                  "properties": {
+                    "dados": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "nome"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "nome": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "page": {
+                      "type": "integer"
+                    },
+                    "limit": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "example": {
+                  "dados": [
+                    {
+                      "id": 4,
+                      "nome": "Cuscuz"
+                    }
+                  ],
+                  "page": 1,
+                  "limit": 10
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Parâmetro ou campo inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "DADOS_INVALIDOS",
+                    "mensagem": "Parâmetro ou campo inválido."
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Banco ocupado. Tente novamente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "BANCO_OCUPADO",
+                    "mensagem": "Banco ocupado. Tente novamente."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Cadastrar produto",
+        "description": "GERENTE autenticado. Cria uma entrada no catálogo global.",
+        "tags": [
+          "produtos"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Registro criado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "nome"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "nome": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "id": 4,
+                  "nome": "Cuscuz"
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "/produtos/4"
+              }
+            }
+          },
+          "400": {
+            "description": "JSON malformado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "JSON_INVALIDO",
+                    "mensagem": "JSON malformado."
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "NAO_AUTENTICADO",
+                    "mensagem": "Token ausente, inválido ou expirado."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "SEM_PERMISSAO",
+                    "mensagem": "Perfil sem permissão."
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Corpo acima do limite.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "CORPO_EXCEDIDO",
+                    "mensagem": "Corpo acima do limite."
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Parâmetro ou campo inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "DADOS_INVALIDOS",
+                    "mensagem": "Parâmetro ou campo inválido."
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Banco ocupado. Tente novamente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "BANCO_OCUPADO",
+                    "mensagem": "Banco ocupado. Tente novamente."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "nome"
+                ],
+                "properties": {
+                  "nome": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 100
+                  }
+                }
+              },
+              "example": {
+                "nome": "Cuscuz"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/produtos/{id}": {
+      "get": {
+        "summary": "Consultar produto",
+        "description": "Acesso público.",
+        "tags": [
+          "produtos"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "nome"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "integer"
+                    },
+                    "nome": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "id": 4,
+                  "nome": "Cuscuz"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Produto inexistente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "PRODUTO_INEXISTENTE",
+                    "mensagem": "Produto inexistente."
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Parâmetro ou campo inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "DADOS_INVALIDOS",
+                    "mensagem": "Parâmetro ou campo inválido."
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Banco ocupado. Tente novamente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "BANCO_OCUPADO",
+                    "mensagem": "Banco ocupado. Tente novamente."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/fidelidade": {
+      "get": {
+        "summary": "Consultar saldo, termo e consentimento",
+        "description": "CLIENTE autenticado. Sempre usa o cliente identificado no token.",
+        "tags": [
+          "fidelidade"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ativo",
+                    "saldo",
+                    "termo",
+                    "consentimento",
+                    "regra"
+                  ],
+                  "properties": {
+                    "ativo": {
+                      "type": "boolean"
+                    },
+                    "saldo": {
+                      "type": "integer"
+                    },
+                    "termo": {
+                      "type": "object",
+                      "required": [
+                        "versao",
+                        "finalidade"
+                      ],
+                      "properties": {
+                        "versao": {
+                          "type": "string"
+                        },
+                        "finalidade": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "consentimento": {
+                      "type": "object",
+                      "required": [
+                        "consentido",
+                        "versaoTermo",
+                        "registradoEm"
+                      ],
+                      "properties": {
+                        "consentido": {
+                          "type": "boolean"
+                        },
+                        "versaoTermo": {
+                          "type": "string"
+                        },
+                        "registradoEm": {
+                          "type": "string"
+                        }
+                      },
+                      "nullable": true
+                    },
+                    "regra": {
+                      "type": "object",
+                      "required": [
+                        "pontosPorRealCompleto",
+                        "custoResgate",
+                        "descontoCentavos"
+                      ],
+                      "properties": {
+                        "pontosPorRealCompleto": {
+                          "type": "integer"
+                        },
+                        "custoResgate": {
+                          "type": "integer"
+                        },
+                        "descontoCentavos": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "ativo": true,
+                  "saldo": 15,
+                  "termo": {
+                    "versao": "1",
+                    "finalidade": "Usar seu identificador e os valores dos seus pedidos para calcular pontos e registrar resgates."
+                  },
+                  "consentimento": {
+                    "consentido": true,
+                    "versaoTermo": "1",
+                    "registradoEm": "2026-12-09 12:00:00"
+                  },
+                  "regra": {
+                    "pontosPorRealCompleto": 1,
+                    "custoResgate": 10,
+                    "descontoCentavos": 500
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "NAO_AUTENTICADO",
+                    "mensagem": "Token ausente, inválido ou expirado."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "SEM_PERMISSAO",
+                    "mensagem": "Perfil sem permissão."
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Banco ocupado. Tente novamente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "BANCO_OCUPADO",
+                    "mensagem": "Banco ocupado. Tente novamente."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/fidelidade/consentimento": {
+      "put": {
+        "summary": "Aderir ou revogar consentimento",
+        "description": "CLIENTE autenticado. Sempre usa o cliente identificado no token.",
+        "tags": [
+          "fidelidade"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ativo",
+                    "saldo",
+                    "termo",
+                    "consentimento",
+                    "regra"
+                  ],
+                  "properties": {
+                    "ativo": {
+                      "type": "boolean"
+                    },
+                    "saldo": {
+                      "type": "integer"
+                    },
+                    "termo": {
+                      "type": "object",
+                      "required": [
+                        "versao",
+                        "finalidade"
+                      ],
+                      "properties": {
+                        "versao": {
+                          "type": "string"
+                        },
+                        "finalidade": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "consentimento": {
+                      "type": "object",
+                      "required": [
+                        "consentido",
+                        "versaoTermo",
+                        "registradoEm"
+                      ],
+                      "properties": {
+                        "consentido": {
+                          "type": "boolean"
+                        },
+                        "versaoTermo": {
+                          "type": "string"
+                        },
+                        "registradoEm": {
+                          "type": "string"
+                        }
+                      },
+                      "nullable": true
+                    },
+                    "regra": {
+                      "type": "object",
+                      "required": [
+                        "pontosPorRealCompleto",
+                        "custoResgate",
+                        "descontoCentavos"
+                      ],
+                      "properties": {
+                        "pontosPorRealCompleto": {
+                          "type": "integer"
+                        },
+                        "custoResgate": {
+                          "type": "integer"
+                        },
+                        "descontoCentavos": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "ativo": true,
+                  "saldo": 15,
+                  "termo": {
+                    "versao": "1",
+                    "finalidade": "Usar seu identificador e os valores dos seus pedidos para calcular pontos e registrar resgates."
+                  },
+                  "consentimento": {
+                    "consentido": true,
+                    "versaoTermo": "1",
+                    "registradoEm": "2026-12-09 12:00:00"
+                  },
+                  "regra": {
+                    "pontosPorRealCompleto": 1,
+                    "custoResgate": 10,
+                    "descontoCentavos": 500
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "JSON malformado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "JSON_INVALIDO",
+                    "mensagem": "JSON malformado."
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "NAO_AUTENTICADO",
+                    "mensagem": "Token ausente, inválido ou expirado."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "SEM_PERMISSAO",
+                    "mensagem": "Perfil sem permissão."
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Corpo acima do limite.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "CORPO_EXCEDIDO",
+                    "mensagem": "Corpo acima do limite."
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Parâmetro ou campo inválido.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "DADOS_INVALIDOS",
+                    "mensagem": "Parâmetro ou campo inválido."
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Banco ocupado. Tente novamente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "BANCO_OCUPADO",
+                    "mensagem": "Banco ocupado. Tente novamente."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "consentido"
+                ],
+                "properties": {
+                  "consentido": {
+                    "type": "boolean"
+                  },
+                  "versao": {
+                    "type": "string",
+                    "description": "Obrigatória para adesão. Use a versão retornada em GET /fidelidade."
+                  }
+                }
+              },
+              "example": {
+                "consentido": true,
+                "versao": "1"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/fidelidade/extrato": {
+      "get": {
+        "summary": "Listar extrato de pontos",
+        "description": "CLIENTE autenticado. Sempre usa o cliente identificado no token.",
+        "tags": [
+          "fidelidade"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "dados",
+                    "page",
+                    "limit"
+                  ],
+                  "properties": {
+                    "dados": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "pedidoId",
+                          "tipo",
+                          "pontos",
+                          "criadoEm"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "pedidoId": {
+                            "type": "integer"
+                          },
+                          "tipo": {
+                            "type": "string"
+                          },
+                          "pontos": {
+                            "type": "integer"
+                          },
+                          "criadoEm": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "page": {
+                      "type": "integer"
+                    },
+                    "limit": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "example": {
+                  "dados": [
+                    {
+                      "id": 1,
+                      "pedidoId": 1,
+                      "tipo": "CREDITO",
+                      "pontos": 15,
+                      "criadoEm": "2026-12-09 12:00:00"
+                    }
+                  ],
+                  "page": 1,
+                  "limit": 10
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente, inválido ou expirado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "NAO_AUTENTICADO",
+                    "mensagem": "Token ausente, inválido ou expirado."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                },
+                "example": {
+                  "erro": {
+                    "codigo": "SEM_PERMISSAO",
+                    "mensagem": "Perfil sem permissão."
                   }
                 }
               }

@@ -7,7 +7,7 @@
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://127.0.0.1:3000"
+      "value": "http://localhost:3000"
     }
   ],
   "item": [
@@ -873,6 +873,811 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"T26 Chave de pagamento com outro resultado → 409\", function () { pm.response.to.have.status(409); const json = pm.response.json(); pm.expect(json.erro.codigo).to.eql(\"CHAVE_REUTILIZADA\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gestão de produtos e estoque",
+      "item": [
+        {
+          "name": "T27 Cadastrar produto",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/produtos",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{gerenteToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Cuscuz de teste\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T27 Cadastrar produto\", function () { pm.response.to.have.status(201); const json = pm.response.json(); pm.collectionVariables.set('produtoNovo', json.id); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T28 Consultar produto",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/produtos/{{produtoNovo}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T28 Consultar produto\", function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json.nome).to.eql('Cuscuz de teste'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T29 Vincular produto ao cardápio",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/unidades/1/cardapio",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{gerenteToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"produtoId\": {{produtoNovo}},\n  \"precoCentavos\": 900\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T29 Vincular produto ao cardápio\", function () { pm.response.to.have.status(201); const json = pm.response.json(); pm.expect(json.saldo).to.eql(0); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T30 Rejeitar vínculo duplicado",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/unidades/1/cardapio",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{gerenteToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"produtoId\": {{produtoNovo}},\n  \"precoCentavos\": 900\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T30 Rejeitar vínculo duplicado\", function () { pm.response.to.have.status(409); const json = pm.response.json(); pm.expect(json.erro.codigo).to.eql('PRODUTO_JA_VINCULADO'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T31 Registrar entrada no novo produto",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/unidades/1/estoque/movimentos",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{gerenteToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"produtoId\": {{produtoNovo}},\n  \"quantidade\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T31 Registrar entrada no novo produto\", function () { pm.response.to.have.status(201); const json = pm.response.json(); pm.expect(json.saldo).to.eql(3); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T32 Registrar saída do novo produto",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/unidades/1/estoque/movimentos",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{gerenteToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"produtoId\": {{produtoNovo}},\n  \"quantidade\": -1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T32 Registrar saída do novo produto\", function () { pm.response.to.have.status(201); const json = pm.response.json(); pm.expect(json.saldo).to.eql(2); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T33 Consultar histórico de estoque",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/unidades/1/estoque/movimentos",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{gerenteToken}}"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T33 Consultar histórico de estoque\", function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json.dados[0].quantidade).to.eql(-1); pm.expect(json.dados[0].produtoId).to.eql(Number(pm.collectionVariables.get('produtoNovo'))); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T34 Bloquear cadastro de produto pelo cliente",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/produtos",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clienteToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Cuscuz\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T34 Bloquear cadastro de produto pelo cliente\", function () { pm.response.to.have.status(403); const json = pm.response.json(); pm.expect(json.erro.codigo).to.eql('SEM_PERMISSAO'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T35 Listar produtos com paginação",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/produtos?page=1&limit=1",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T35 Listar produtos com paginação\", function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json.dados).to.have.lengthOf(1); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T36 Rejeitar consulta de produto inexistente",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/produtos/999999",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T36 Rejeitar consulta de produto inexistente\", function () { pm.response.to.have.status(404); const json = pm.response.json(); pm.expect(json.erro.codigo).to.eql('PRODUTO_INEXISTENTE'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fidelidade",
+      "item": [
+        {
+          "name": "T37 Consultar termo e saldo inicial",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clienteToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/fidelidade"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T37 Consultar termo e saldo inicial\", function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json.saldo).to.eql(0); pm.expect(json.termo.versao).to.eql('1'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T38 Aderir à fidelidade",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clienteToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/fidelidade/consentimento",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"consentido\":true,\"versao\":\"1\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T38 Aderir à fidelidade\", function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json.ativo).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T39 Recusar resgate sem pontos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clienteToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/pedidos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"unidadeId\":1,\"canalPedido\":\"WEB\",\"itens\":[{\"produtoId\":1,\"quantidade\":1}],\"resgatarFidelidade\":true}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T39 Recusar resgate sem pontos\", function () { pm.response.to.have.status(409); const json = pm.response.json(); pm.expect(json.erro.codigo).to.eql('PONTOS_INSUFICIENTES'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T40 Criar pedido para pontuar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clienteToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/pedidos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"unidadeId\":1,\"canalPedido\":\"WEB\",\"itens\":[{\"produtoId\":1,\"quantidade\":1}]}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T40 Criar pedido para pontuar\", function () { pm.response.to.have.status(201); const json = pm.response.json(); pm.collectionVariables.set('pedidoFidelidade',json.id); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T41 Pagar pedido que pontua",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clienteToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "aprovar-fidelidade"
+              }
+            ],
+            "url": "{{baseUrl}}/pedidos/{{pedidoFidelidade}}/pagamentos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"resultado\":\"APROVADO\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T41 Pagar pedido que pontua\", function () { pm.response.to.have.status(201); const json = pm.response.json(); pm.expect(json.valorCentavos).to.eql(1500); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T42 Avançar para EM_PREPARO",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cozinhaToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/pedidos/{{pedidoFidelidade}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"EM_PREPARO\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T42 Avançar para EM_PREPARO\", function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json.status).to.eql('EM_PREPARO'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T43 Avançar para PRONTO",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{cozinhaToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/pedidos/{{pedidoFidelidade}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"PRONTO\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T43 Avançar para PRONTO\", function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json.status).to.eql('PRONTO'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T44 Avançar para ENTREGUE",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{atendenteToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/pedidos/{{pedidoFidelidade}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"ENTREGUE\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T44 Avançar para ENTREGUE\", function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json.status).to.eql('ENTREGUE'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T45 Conferir crédito na entrega",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clienteToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/fidelidade/extrato"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T45 Conferir crédito na entrega\", function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json.dados[0].tipo).to.eql('CREDITO'); pm.expect(json.dados[0].pontos).to.eql(15); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T46 Resgatar desconto no pedido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clienteToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/pedidos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"unidadeId\":1,\"canalPedido\":\"WEB\",\"itens\":[{\"produtoId\":1,\"quantidade\":1}],\"resgatarFidelidade\":true}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T46 Resgatar desconto no pedido\", function () { pm.response.to.have.status(201); const json = pm.response.json(); pm.expect(json.descontoFidelidadeCentavos).to.eql(500); pm.expect(json.totalCentavos).to.eql(1000); pm.collectionVariables.set('pedidoResgate',json.id); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T47 Conferir débito de pontos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clienteToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/fidelidade"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T47 Conferir débito de pontos\", function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json.saldo).to.eql(5); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T48 Cancelar pedido com desconto",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clienteToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/pedidos/{{pedidoResgate}}/cancelamento"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T48 Cancelar pedido com desconto\", function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json.status).to.eql('CANCELADO'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T49 Repetir cancelamento",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clienteToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/pedidos/{{pedidoResgate}}/cancelamento"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T49 Repetir cancelamento\", function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json.status).to.eql('CANCELADO'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T50 Conferir estorno único",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clienteToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/fidelidade"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T50 Conferir estorno único\", function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json.saldo).to.eql(15); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T51 Revogar consentimento",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clienteToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/fidelidade/consentimento",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"consentido\":false}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T51 Revogar consentimento\", function () { pm.response.to.have.status(200); const json = pm.response.json(); pm.expect(json.ativo).to.eql(false); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T52 Bloquear resgate após revogação",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{clienteToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/pedidos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"unidadeId\":1,\"canalPedido\":\"WEB\",\"itens\":[{\"produtoId\":1,\"quantidade\":1}],\"resgatarFidelidade\":true}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T52 Bloquear resgate após revogação\", function () { pm.response.to.have.status(409); const json = pm.response.json(); pm.expect(json.erro.codigo).to.eql('FIDELIDADE_INATIVA'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T53 Bloquear acesso pelo atendente",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{atendenteToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/fidelidade"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"T53 Bloquear acesso pelo atendente\", function () { pm.response.to.have.status(403); const json = pm.response.json(); pm.expect(json.erro.codigo).to.eql('SEM_PERMISSAO'); });"
                 ]
               }
             }

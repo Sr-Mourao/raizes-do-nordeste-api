@@ -17,8 +17,8 @@ test('reserva atômica, escopo, concorrência e idempotência do Fluxo A', async
   const segredo = 'segredo exclusivo do teste local de integração'
   // Duas instâncias independentes compartilham o mesmo arquivo SQLite.
   const db2 = abrirBanco(caminho)
-  const servidor = criarApp(db, segredo).listen(0, '127.0.0.1')
-  const servidor2 = criarApp(db2, segredo).listen(0, '127.0.0.1')
+  const servidor = criarApp(db, segredo).listen(0, 'localhost')
+  const servidor2 = criarApp(db2, segredo).listen(0, 'localhost')
   t.after(async () => {
     await Promise.all([servidor, servidor2].map(s => new Promise(resolve => s.close(resolve))))
     db.close()
@@ -31,7 +31,7 @@ test('reserva atômica, escopo, concorrência e idempotência do Fluxo A', async
     if (token) headers.Authorization = 'Bearer ' + token
     if (body) headers['Content-Type'] = 'application/json'
     if (chave) headers['Idempotency-Key'] = chave
-    const resposta = await fetch('http://127.0.0.1:' + destino.address().port + path, {
+    const resposta = await fetch('http://localhost:' + destino.address().port + path, {
       method: metodo, headers, body: body && JSON.stringify(body)
     })
     return { status: resposta.status, dados: await resposta.json() }

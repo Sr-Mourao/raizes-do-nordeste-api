@@ -4,6 +4,8 @@ import swaggerUi from 'swagger-ui-express'
 import { readFileSync } from 'node:fs'
 import { Falha, exigir, validar } from '../domain/regras.js'
 import { idValido, pedidos } from '../application/pedidos.js'
+import { fidelidade } from '../application/fidelidade.js'
+import { solicitarPagamentoMock } from '../infrastructure/pagamento-mock.js'
 import { hashSenha, verificarSenha } from '../infrastructure/senhas.js'
 
 const contrato = JSON.parse(readFileSync(new URL('../../docs/openapi.json', import.meta.url), 'utf8'))
@@ -11,10 +13,11 @@ const perfilSql = 'id,nome,email,perfil,unidade_id unidadeId'
 const publica = ['CLIENTE', 'ATENDENTE']
 const emissor = 'raizes-do-nordeste'
 
-export function criarApp(db, segredo) {
+export function criarApp(db, segredo, solicitarPagamento = solicitarPagamentoMock) {
   if (Buffer.byteLength(segredo ?? '') < 32) throw new Error('Configure JWT_SECRET com pelo menos 32 bytes.')
   const app = express()
-  const servico = pedidos(db)
+  const programa = fidelidade(db)
+  const servico = pedidos(db, solicitarPagamento, programa)
   app.disable('x-powered-by')
   app.use(express.json({ limit: '32kb' }))
   app.get('/openapi.json', (_, res) => res.json(contrato))
@@ -64,6 +67,19 @@ export function criarApp(db, segredo) {
     res.json({ accessToken, tokenType: 'Bearer', expiresIn: 3600, usuario })
   })
 
+  app.get('/produtos', (req, res) => listar(res, req, db, 'SELECT id,nome FROM produtos ORDER BY id'))
+  app.get('/produtos/:id', (req, res) => {
+    const produto = db.prepare('SELECT id,nome FROM produtos WHERE id=?').get(idDaRota(req))
+    exigir(produto, 404, 'PRODUTO_INEXISTENTE', 'Produto inexistente.')
+    res.json(produto)
+  })
+  app.post('/produtos', autenticar, perfis('GERENTE'), (req, res) => {
+    const nome = typeof req.body?.nome === 'string' ? req.body.nome.trim() : ''
+    validar(nome.length >= 2 && nome.length <= 100, 'Informe nome de 2 a 100 caracteres.')
+    const produto = db.prepare('INSERT INTO produtos(nome) VALUES (?) RETURNING id,nome').get(nome)
+    res.status(201).location('/produtos/' + produto.id).json(produto)
+  })
+
   app.get('/unidades', (req, res) => listar(res, req, db, 'SELECT id,nome FROM unidades ORDER BY id'))
   app.get('/unidades/:id/cardapio', (req, res) => {
     const id = idDaRota(req)
@@ -78,6 +94,14 @@ export function criarApp(db, segredo) {
     exigir(req.usuario.unidadeId === idDaRota(req), 403, 'SEM_PERMISSAO', 'Unidade fora do escopo.')
     next()
   }]
+  app.post('/unidades/:id/cardapio', ...gerente, (req, res) => {
+    const { produtoId, precoCentavos } = req.body ?? {}
+    res.status(201).json(servico.vincularProduto(req.usuario, idDaRota(req), produtoId, precoCentavos))
+  })
+  app.get('/unidades/:id/estoque/movimentos', ...gerente, (req, res) => listar(res, req, db, `
+    SELECT id, produto_id produtoId, quantidade, motivo, pedido_id pedidoId,
+           usuario_id usuarioId, criado_em criadoEm FROM movimentos WHERE unidade_id=? ORDER BY id DESC
+  `, idDaRota(req)))
   app.get('/unidades/:id/estoque', ...gerente, (req, res) => listar(res, req, db,
     'SELECT produto_id produtoId,saldo,preco_centavos precoCentavos FROM estoque WHERE unidade_id=? ORDER BY produto_id', idDaRota(req)))
   app.post('/unidades/:id/estoque/movimentos', ...gerente, (req, res) => {
@@ -86,6 +110,13 @@ export function criarApp(db, segredo) {
   })
   app.get('/unidades/:id/auditoria', ...gerente, (req, res) => listar(res, req, db,
     'SELECT id,usuario_id usuarioId,acao,recurso_id recursoId,criado_em criadoEm FROM auditoria WHERE unidade_id=? ORDER BY id DESC', idDaRota(req)))
+
+  const cliente = [autenticar, perfis('CLIENTE')]
+  app.get('/fidelidade', ...cliente, (req, res) => res.json(programa.consultar(req.usuario.id)))
+  app.put('/fidelidade/consentimento', ...cliente, (req, res) =>
+    res.json(programa.consentir(req.usuario.id, req.body ?? {})))
+  app.get('/fidelidade/extrato', ...cliente, (req, res) =>
+    res.json(programa.extrato(req.usuario.id, paginacao(req))))
 
   app.post('/pedidos', autenticar, perfis(...publica), (req, res) =>
     res.status(201).json(servico.criar(req.usuario, req.body ?? {})))
